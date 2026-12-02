@@ -1,6 +1,10 @@
 import fs from "fs";
+import path from "path";
 
-const input = fs.readFileSync("./inputs/inputQ1.txt", "utf-8");
+const input = fs.readFileSync(
+  path.join(import.meta.dirname, "inputs/inputQ1.txt"),
+  "utf-8",
+);
 const idArr = input
   .split("\n")
   .map((s) => s.trim())

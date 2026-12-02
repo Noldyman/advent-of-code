@@ -1,5 +1,10 @@
 import fs from "fs";
-const input = fs.readFileSync("./inputs/inputQ2.txt", "utf-8");
+import path from "path";
+
+const input = fs.readFileSync(
+  path.join(import.meta.dirname, "inputs/inputQ2.txt"),
+  "utf-8",
+);
 const initialInstructions = input.trim();
 
 const sequence = "roygbv";
