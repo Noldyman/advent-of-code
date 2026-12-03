@@ -7,7 +7,8 @@ const input = fs.readFileSync(
 );
 const rows = input.split("\n").filter((r) => !!r);
 
-let squareCount = 0;
+let alignedSquareCount = 0;
+let rotatedSquareCount = 0;
 
 for (let y = 0; y < rows.length; y++) {
   const row = rows[y];
@@ -16,15 +17,39 @@ for (let y = 0; y < rows.length; y++) {
       continue;
     }
 
+    // Aligned squares
     for (let i = x + 1; i < row.length; i++) {
       if (
         row[i] === "#" &&
         rows[y + i - x]?.[x] === "#" &&
         rows[y + i - x]?.[i] === "#"
       ) {
-        squareCount += 1;
+        alignedSquareCount += 1;
+      }
+    }
+
+    // RotatedSquares
+    for (let yIn = y + 1; yIn < rows.length; yIn++) {
+      const rowIn = rows[yIn];
+      for (let xIn = x + 1; xIn < rowIn.length; xIn++) {
+        if (rowIn[xIn] === ".") {
+          continue;
+        }
+
+        const yDiff = yIn - y;
+        const xDiff = xIn - x;
+
+        const candidate1 = rows[yIn + xDiff]?.[xIn - yDiff];
+        const candidate2 = rows[yIn + xDiff - yDiff]?.[xIn - yDiff - xDiff];
+        if (candidate1 + candidate2 === "##") {
+          rotatedSquareCount += 1;
+        }
       }
     }
   }
 }
-console.log(`Answer to Q3A: ${squareCount}`);
+
+let totalSquareCount = alignedSquareCount + rotatedSquareCount;
+
+console.log(`Answer to Q3A: ${alignedSquareCount}`);
+console.log(`Answer to Q3B: ${totalSquareCount}`);
