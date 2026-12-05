@@ -36,12 +36,12 @@ function getTotalInstructions(barcodes: string[]) {
   let totalInstructions = 0;
   outerLoop: for (const barcode of barcodes) {
     const uniqueColors = [...new Set(barcode.replaceAll("?", ""))];
-    const length = uniqueColors.length;
 
-    if (length <= 1) {
+    if (uniqueColors.length <= 1) {
       totalInstructions += 1;
       continue outerLoop;
     }
+
     let lastCandidates: string[] = [];
     for (let i = 0; i < barcode.length; i++) {
       const newCandidates: string[] = [];
@@ -80,4 +80,4 @@ function getTotalInstructions(barcodes: string[]) {
 }
 
 console.log(`Answer to Q4 A: ${getTotalInstructions(multipleBarcodes)}`);
-console.log(`Answer to Q4 B: ${getTotalInstructions([singleBarcode])}`);
+// console.log(`Answer to Q4 B: ${getTotalInstructions([singleBarcode])}`);
