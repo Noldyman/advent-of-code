@@ -58,37 +58,6 @@ const operations: { [key in Operation]: (value: number) => number } = {
   },
 };
 
-// TEST DATA
-// type Operation = "[9]" | "[*9]" | "[/2]" | "[1->9]" | "[oct]" | "[bksp]";
-// const operations: { [key in Operation]: (value: number) => number } = {
-//   "[bksp]": (value: number) => {
-//     if (value === 0) {
-//       return 0;
-//     }
-//     const valString = value.toString();
-//     const newValueString = valString.slice(0, valString.length - 1);
-//     if (!newValueString) {
-//       return 0;
-//     }
-//     return parseInt(newValueString);
-//   },
-//   "[oct]": (value: number) => {
-//     return parseInt(value.toString(8));
-//   },
-//   "[1->9]": (value: number) => {
-//     return replace(value, "1", "9");
-//   },
-//   "[/2]": (value: number) => {
-//     return Math.floor(value / 2);
-//   },
-//   "[*9]": (value: number) => {
-//     return value * 9;
-//   },
-//   "[9]": (value: number) => {
-//     return add(value, 9);
-//   },
-// };
-
 const operationArr = Object.keys(operations) as Operation[];
 
 function getOptionsSum(options: Set<number>) {
@@ -127,7 +96,30 @@ function getTotalOptionsTotal() {
   const options = new Set<number>();
   options.add(0);
 
-  // IMPLEMENT PART 2
+  let lastOptionsSize = options.size;
+  let startIndex = 0;
+  let done = false;
+
+  while (!done) {
+    const optionsArr = Array.from(options);
+
+    for (let i = 0; i < operationArr.length; i++) {
+      for (let ind = startIndex; ind < lastOptionsSize; ind++) {
+        const newValue = operations[operationArr[i]](optionsArr[ind]);
+        if (newValue < 10000) {
+          options.add(newValue);
+        }
+      }
+    }
+
+    const newOptionsSize = options.size;
+    if (newOptionsSize === lastOptionsSize) {
+      done = true;
+    }
+    startIndex = lastOptionsSize;
+    lastOptionsSize = newOptionsSize;
+  }
+
   return getOptionsSum(options);
 }
 
