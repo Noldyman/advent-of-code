@@ -11,73 +11,53 @@ const multipleBarcodes = input
   .filter((b) => !!b);
 const singleBarcode = multipleBarcodes.join("");
 
-function testInstructions(instructions: string, barcode: string) {
-  let crudeCandidate = instructions;
-  while (crudeCandidate.length < barcode.length) {
-    crudeCandidate += instructions;
-  }
-  const candidate = crudeCandidate.slice(0, barcode.length);
+function testInstruction(instruction: string, barcode: string) {
+  let currInstrunction = instruction;
+  const instructionLength = instruction.length;
 
-  if (barcode.includes("?")) {
-    for (let i = 0; i < barcode.length; i++) {
-      if (barcode[i] === "?") {
-        continue;
-      }
-      if (barcode[i] !== candidate[i]) {
+  outer: for (
+    let i = instructionLength;
+    i < barcode.length;
+    i += instructionLength
+  ) {
+    let newInstruction = "";
+    for (let y = 0; y < instructionLength; y++) {
+      if (!barcode[i + y]) {
+        continue outer;
+      } else if (currInstrunction[y] === barcode[i + y]) {
+        newInstruction += currInstrunction[y];
+      } else if (currInstrunction[y] === "?") {
+        newInstruction += barcode[i + y];
+      } else if (barcode[i + y] === "?") {
+        newInstruction += currInstrunction[y];
+      } else {
         return false;
       }
     }
-    return true;
+    currInstrunction = newInstruction;
   }
-  return candidate === barcode;
+  return true;
 }
 
-function getTotalInstructions(barcodes: string[]) {
-  let totalInstructions = 0;
-  outerLoop: for (const barcode of barcodes) {
-    const uniqueColors = [...new Set(barcode.replaceAll("?", ""))];
-
-    if (uniqueColors.length <= 1) {
-      totalInstructions += 1;
-      continue outerLoop;
-    }
-
-    let lastCandidates: string[] = [];
-    for (let i = 0; i < barcode.length; i++) {
-      const newCandidates: string[] = [];
-      if (barcode[i] !== "?") {
-        if (i === 0) {
-          newCandidates.push(barcode[i]);
-        } else {
-          lastCandidates.forEach((can) => {
-            newCandidates.push(can + barcode[i]);
-          });
-        }
-      } else {
-        if (i === 0) {
-          uniqueColors.forEach((col) => {
-            newCandidates.push(col);
-          });
-        } else {
-          lastCandidates.forEach((can) => {
-            uniqueColors.forEach((col) => {
-              newCandidates.push(can + col);
-            });
-          });
-        }
-      }
-
-      for (const candidate of newCandidates) {
-        if (testInstructions(candidate, barcode)) {
-          totalInstructions += candidate.length;
-          continue outerLoop;
-        }
-      }
-      lastCandidates = [...newCandidates];
+function getInstructionsCount(barcode: string) {
+  let currString = "";
+  for (let i = 0; i < barcode.length; i++) {
+    currString += barcode[i];
+    const match = testInstruction(currString, barcode);
+    if (match) {
+      return currString.length;
     }
   }
-  return totalInstructions;
+  return currString.length;
 }
 
-console.log(`Answer to Q4 A: ${getTotalInstructions(multipleBarcodes)}`);
-// console.log(`Answer to Q4 B: ${getTotalInstructions([singleBarcode])}`);
+function getTotalMultipleBarcodes() {
+  let total = 0;
+  multipleBarcodes.forEach((barcode) => {
+    total += getInstructionsCount(barcode);
+  });
+  return total;
+}
+
+console.log(`Answer to Q4 A: ${getTotalMultipleBarcodes()}`);
+console.log(`Answer to Q4 B: ${getInstructionsCount(singleBarcode)}`);
