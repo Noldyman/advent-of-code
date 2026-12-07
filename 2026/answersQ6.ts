@@ -104,35 +104,35 @@ for (let rowInd = 0; rowInd < gridLength; rowInd++) {
 const middleIndex = Math.floor(gridLength / 2);
 const middleLightId = grid[middleIndex][middleIndex];
 
+function getCoordinates(value: string, currGrid: string[][]) {
+  const rowIndex = currGrid.findIndex((row) => row.includes(value));
+  const cellIndex = currGrid[rowIndex].findIndex((cell) => cell === value);
+  return { x: cellIndex + 1, y: currGrid.length - rowIndex };
+}
+
 function validateOrientation(testGrid: string[][]) {
   const fixedCoordinates = {
     "1": [47, 30],
     "2": [29, 59],
     "3": [56, 35],
   };
-  // The light with ID 1 goes at coordinates 47,30.
-  // The light with ID 2 goes at coordinates 29,59.
-  // The light with ID 3 goes at coordinates 56,35.
 
-  const rowIndexOne = testGrid.findIndex((row) => row.includes("1"));
-  const cellIndexOne = testGrid[rowIndexOne].findIndex((cell) => cell === "1");
-  const rowIndexTwo = testGrid.findIndex((row) => row.includes("2"));
-  const cellIndexTwo = testGrid[rowIndexTwo].findIndex((cell) => cell === "2");
-  const rowIndexThree = testGrid.findIndex((row) => row.includes("3"));
-  const cellIndexThree = testGrid[rowIndexThree].findIndex(
-    (cell) => cell === "3",
-  );
-  console.log("--------------------------");
-  console.log("One", rowIndexOne, cellIndexOne);
-  console.log("Two", rowIndexTwo, cellIndexTwo);
-  console.log("Three", rowIndexThree, cellIndexThree);
+  const coordinatesOne = getCoordinates("1", testGrid);
+  const xDiff = coordinatesOne.x - fixedCoordinates["1"][0];
+  const yDiff = coordinatesOne.y - fixedCoordinates["1"][1];
 
-  return (
-    rowIndexTwo - rowIndexOne === 59 - 30 &&
-    cellIndexTwo - cellIndexOne === 47 - 29 &&
-    rowIndexThree - rowIndexOne === 35 - 30 &&
-    cellIndexThree - cellIndexOne === 47 - 56
-  );
+  let match = true;
+  for (const i of ["2", "3"]) {
+    const { x, y } = getCoordinates(i, testGrid);
+
+    if (
+      xDiff !== x - fixedCoordinates[i as "2" | "3"]?.[0] ||
+      yDiff !== y - fixedCoordinates[i as "2" | "3"]?.[1]
+    ) {
+      match = false;
+    }
+  }
+  return { match, xDiff, yDiff };
 }
 
 function rotateGrid(startGrid: string[][]) {
@@ -148,14 +148,13 @@ function rotateGrid(startGrid: string[][]) {
 }
 
 let rotatedGrid = rotateGrid(grid);
-while (!validateOrientation(rotatedGrid)) {
+while (!validateOrientation(rotatedGrid).match) {
   const newRotatedGrid = rotateGrid(rotatedGrid);
   rotatedGrid = newRotatedGrid;
 }
-
-const rowIndex = rotatedGrid.findIndex((row) => row.includes("2026"));
-const cellIndex = rotatedGrid[rowIndex].findIndex((cell) => cell === "2026");
-const coordinate = `${cellIndex - 1},${rowIndex + 1}`;
+const { xDiff, yDiff } = validateOrientation(rotatedGrid);
+const { x, y } = getCoordinates("2026", rotatedGrid);
+const coordinate = `${x + Math.abs(xDiff)},${y + Math.abs(yDiff)}`;
 
 console.log(`Answer to Q6 A: ${middleLightId}`);
 console.log(`Answer to Q6 A: ${coordinate}`);
