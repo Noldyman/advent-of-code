@@ -10,80 +10,103 @@ const instructions = input
   .filter((l) => !!l)
   .map((l) => l.trim().split(" "));
 
-const wrongAt = instructions.findIndex((l) => l[2] === "at" && l.length !== 4);
-const wrongbetw = instructions.findIndex(
-  (l) => l[2] === "between" && l.length !== 6,
-);
-const wrongFrom = instructions.findIndex(
-  (l) => l[3] === "from" && l.length !== 5,
-);
-console.log(wrongAt, wrongbetw, wrongFrom);
+type Coordinate = [number, number];
+const coordinates: { [k: string]: Coordinate } = {};
 
-// type Coordinate = [number, number];
-// const coordinates: { [k: string]: Coordinate } = {};
-// while (!coordinates["SHOVEL"] || !coordinates["X"]) {
-//   for (const instruction of instructions) {
-//     // console.log("again", Object.keys(coordinates).length);
-//     const id = instruction[0];
-//     // if (!!coordinates[id]) {
-//     //   continue inner;
-//     // }
+let lastCount: number | null = null;
+while (lastCount === null || Object.keys(coordinates).length !== lastCount) {
+  lastCount = Object.keys(coordinates).length;
 
-//     const coordsId = coordinates[id];
-//     if (instruction[2] === "at") {
-//       if (!!coordsId) {
-//         continue;
-//       }
+  for (const instruction of instructions) {
+    const id = instruction[0];
 
-//       coordinates[id] = instruction[3].split(",").map(Number) as Coordinate;
-//     } else if (instruction[2] === "between") {
-//       //   console.log("between", id);
-//       const idA = instruction[3];
-//       const idB = instruction[5];
-//       const coordsIdA = coordinates[idA];
-//       const coordsIdB = coordinates[idB];
+    const coordsId = coordinates[id];
+    if (instruction[2] === "at") {
+      if (!!coordsId) {
+        continue;
+      }
 
-//       if (!coordsId && !!coordsIdA && !!coordsIdB) {
-//         // console.log("between 1");
-//         coordinates[id] = [
-//           (coordsIdA[0] + coordsIdB[0]) / 2,
-//           (coordsIdA[1] + coordsIdB[1]) / 2,
-//         ];
-//       } else if (!coordsIdA && !!coordsId && !!coordsIdB) {
-//         // console.log("between 2");
-//         const xDiff = coordsIdB[0] - coordsId[0];
-//         const yDiff = coordsIdB[1] - coordsId[1];
+      coordinates[id] = instruction[3].split(",").map(Number) as Coordinate;
+    } else if (instruction[2] === "between") {
+      const idA = instruction[3];
+      const idB = instruction[5];
+      const coordsIdA = coordinates[idA];
+      const coordsIdB = coordinates[idB];
 
-//         coordinates[idA] = [coordsId[0] + xDiff, coordsId[1] + yDiff];
-//       } else if (!coordsIdB && !!coordsId && !!coordsIdA) {
-//         // console.log("between 3");
-//         const xDiff = coordsIdA[0] - coordsId[0];
-//         const yDiff = coordsIdA[1] - coordsId[1];
+      if (!coordsId && !!coordsIdA && !!coordsIdB) {
+        coordinates[id] = [
+          (coordsIdA[0] + coordsIdB[0]) / 2,
+          (coordsIdA[1] + coordsIdB[1]) / 2,
+        ];
+      } else if (!coordsIdA && !!coordsId && !!coordsIdB) {
+        const xDiff = coordsIdB[0] - coordsId[0];
+        const yDiff = coordsIdB[1] - coordsId[1];
 
-//         coordinates[idB] = [coordsId[0] + xDiff, coordsId[1] + yDiff];
-//       }
-//     } else if (instruction[3] === "from") {
-//       //   console.log("from", id);
-//       const fromId = instruction[4];
-//       const fromCoords = coordinates[fromId];
-//       const coordDiffs = instruction[2].split(",").map(Number) as Coordinate;
-//       if (!coordsId && !!fromCoords) {
-//         // console.log("from 1");
-//         coordinates[id] = [
-//           fromCoords[0] + coordDiffs[0],
-//           fromCoords[1] + coordDiffs[1],
-//         ];
-//       } else if (!!coordsId && !fromCoords) {
-//         // console.log("from 2");
-//         coordinates[fromId] = [
-//           coordsId[0] - coordDiffs[0],
-//           coordsId[1] - coordDiffs[1],
-//         ];
-//       }
+        coordinates[idA] = [coordsId[0] + xDiff, coordsId[1] + yDiff];
+      } else if (!coordsIdB && !!coordsId && !!coordsIdA) {
+        const xDiff = coordsIdA[0] - coordsId[0];
+        const yDiff = coordsIdA[1] - coordsId[1];
+
+        coordinates[idB] = [coordsId[0] + xDiff, coordsId[1] + yDiff];
+      }
+    } else if (instruction[3] === "from") {
+      const fromId = instruction[4];
+      const fromCoords = coordinates[fromId];
+      const coordDiffs = instruction[2].split(",").map(Number) as Coordinate;
+      if (!coordsId && !!fromCoords) {
+        coordinates[id] = [
+          fromCoords[0] + coordDiffs[0],
+          fromCoords[1] + coordDiffs[1],
+        ];
+      } else if (!!coordsId && !fromCoords) {
+        // console.log("from 2");
+        coordinates[fromId] = [
+          coordsId[0] - coordDiffs[0],
+          coordsId[1] - coordDiffs[1],
+        ];
+      }
+    }
+  }
+}
+
+// type Range = [number, number];
+// function plotCoordinates() {
+//   const ids = Object.keys(coordinates);
+//   const coords = Object.values(coordinates);
+//   const xRange: Range = [coordinates[ids[0]][0], coordinates[ids[0]][0]];
+//   const yRange: Range = [coordinates[ids[0]][1], coordinates[ids[0]][1]];
+
+//   for (let i = 1; i < ids.length; i++) {
+//     const [x, y] = coordinates[ids[i]];
+//     if (x < xRange[0]) {
+//       xRange[0] = x;
+//     } else if (x > xRange[1]) {
+//       xRange[1] = x;
+//     }
+//     if (y < yRange[0]) {
+//       yRange[0] = y;
+//     } else if (y > yRange[1]) {
+//       yRange[1] = y;
 //     }
 //   }
-// }
 
-// // console.log(JSON.stringify(coordinates));
-// console.log(`Answer to Q7 A: ${coordinates["SHOVEL"]}`);
-// console.log(`Answer to Q7 B: ${coordinates["X"]}`);
+//   let plot = "";
+//   for (let y = yRange[0]; y <= yRange[1]; y++) {
+//     for (let x = xRange[0]; x <= xRange[1]; x++) {
+//       const hasValue = coords.findIndex((c) => c[0] === x && c[1] === y) !== -1;
+
+//       plot += hasValue ? "#" : " ";
+//     }
+//     plot += "\n";
+//   }
+
+//   fs.writeFileSync(
+//     path.join(import.meta.dirname, "outputs/plotQ7.txt"),
+//     plot,
+//     "utf-8",
+//   );
+// }
+// plotCoordinates(); //Plotting is not the answer.
+
+console.log(`Answer to Q7 A: ${coordinates["SHOVEL"]}`);
+console.log(`Answer to Q7 B: ${coordinates["x"]}`);
